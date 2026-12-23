@@ -94,6 +94,37 @@ export class SupabaseDB {
     if (items.length) this._check(await this.sb.from('recipe_items').insert(items.map((i) => ({ ...i, recipe_id: r.id }))));
   }
   async saveNotes(body) { this._check(await this.sb.from('app_notes').upsert({ id: 1, body, updated_at: new Date().toISOString() })); }
+  // ---- workouts ----
+  async loadWorkouts() {
+    const t = (n, o) => this._all(() => o.reduce((q, c) => q.order(c), this.sb.from(n).select('*')));
+    const [exercises, routines, routineItems, workouts, sets, measurements] = await Promise.all([
+      t('exercises', ['name', 'id']), t('routines', ['name', 'id']), t('routine_items', ['id']), t('workouts', ['date', 'id']), t('workout_sets', ['id']),
+      t('measurements', ['date', 'person_id', 'kind']),
+    ]);
+    return { exercises, routines, routineItems, workouts, sets, measurements };
+  }
+  async saveExercise(e) { this._check(await this.sb.from('exercises').upsert(e)); }
+  async saveRoutine(r, items) {
+    this._check(await this.sb.from('routines').upsert(r));
+    if (items) await this._swap('routine_items', 'routine_id', r.id, items);
+  }
+  async saveWorkout(w, sets) {
+    this._check(await this.sb.from('workouts').upsert(w));
+    await this._swap('workout_sets', 'workout_id', w.id, sets);
+  }
+  // Save the new rows first, then drop rows that are no longer there, so a lost
+  // connection halfway never leaves an empty routine or workout behind.
+  async _swap(table, key, id, rows) {
+    if (rows.length) this._check(await this.sb.from(table).upsert(rows));
+    let q = this.sb.from(table).delete().eq(key, id);
+    if (rows.length) q = q.not('id', 'in', `(${rows.map((r) => r.id).join(',')})`);
+    this._check(await q);
+  }
+  async deleteWorkout(id) { this._check(await this.sb.from('workouts').delete().eq('id', id)); }
+  async setMeasure(person_id, date, kind, value) {
+    if (value == null) this._check(await this.sb.from('measurements').delete().eq('person_id', person_id).eq('date', date).eq('kind', kind));
+    else this._check(await this.sb.from('measurements').upsert({ person_id, date, kind, value }));
+  }
 }
 
 // ======================================================================
@@ -167,6 +198,21 @@ export class DemoDB {
     this._save();
   }
   async saveNotes(body) { this.d.notes = body; this._save(); }
+  // ---- workouts ----
+  async _wk() { await this._load(); return (this.d.wk ||= { exercises: [], routines: [], routineItems: [], workouts: [], sets: [], measurements: [] }); }
+  async loadWorkouts() { return structuredClone(await this._wk()); }
+  async saveExercise(e) { this._upsert((await this._wk()).exercises, e); this._save(); }
+  async saveRoutine(r, items) {
+    const k = await this._wk(); this._upsert(k.routines, r);
+    if (items) k.routineItems = k.routineItems.filter((i) => i.routine_id !== r.id).concat(items);
+    this._save();
+  }
+  async saveWorkout(w, sets) { const k = await this._wk(); this._upsert(k.workouts, w); k.sets = k.sets.filter((s) => s.workout_id !== w.id).concat(sets); this._save(); }
+  async deleteWorkout(id) { const k = await this._wk(); k.workouts = k.workouts.filter((w) => w.id !== id); k.sets = k.sets.filter((s) => s.workout_id !== id); this._save(); }
+  async setMeasure(person_id, date, kind, value) {
+    const k = await this._wk(); k.measurements = k.measurements.filter((m) => !(m.person_id === person_id && m.date === date && m.kind === kind));
+    if (value != null) k.measurements.push({ person_id, date, kind, value }); this._save();
+  }
 }
 
 export function makeDB() {

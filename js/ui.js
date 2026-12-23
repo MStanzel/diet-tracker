@@ -11,7 +11,7 @@ addEventListener('popstate', () => {
   if (top) { top.popped = true; top.close(); }
 });
 
-export function Sheet({ title, onClose, children, footer, full = false, headerRight }) {
+export function Sheet({ title, onClose, children, footer, bar, full = false, headerRight, closeLabel = 'Close' }) {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => {
@@ -27,8 +27,9 @@ export function Sheet({ title, onClose, children, footer, full = false, headerRi
   }, []);
   return html`<div class="sheet-back" onClick=${(e) => e.target === e.currentTarget && onClose()}>
     <div class=${'sheet' + (full ? ' full' : '')} role="dialog" aria-label=${title}>
-      <header><h3>${title}</h3>${headerRight}<button class="btn ghost" onClick=${onClose}>Close</button></header>
+      <header><h3>${title}</h3>${headerRight}<button class="btn ghost" onClick=${onClose}>${closeLabel}</button></header>
       <div class="body">${children}</div>
+      ${bar}
       ${footer && html`<footer>${footer}</footer>`}
     </div>
   </div>`;

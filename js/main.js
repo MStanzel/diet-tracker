@@ -3,7 +3,7 @@ import { html, ToastHost, toast } from './ui.js';
 import { makeDB } from './db.js';
 import { todayISO } from './calc.js';
 import { TodayScreen } from './today.js';
-import { ProgressScreen } from './progress.js';
+import { WorkoutsScreen } from './workouts.js';
 import { FoodsScreen } from './library.js';
 import { RecipesScreen } from './recipes.js';
 import { CalculatorScreen } from './calculator.js';
@@ -43,6 +43,8 @@ function App() {
   const [date, setDate] = useState(todayISO());
   const [personId, setPersonIdRaw] = useState(prefs.personId || null);
   const [settings, setSettings] = useState(false);
+  const [view, setView] = useState('train');
+  const [sub, setSub] = useState('workouts');
 
   const setPersonId = (id) => { setPersonIdRaw(id); prefs.personId = id; savePrefs(); };
 
@@ -84,6 +86,7 @@ function App() {
   document.documentElement.style.setProperty('--accent', person?.color || '#2f6fde');
 
   const ctx = {
+    wkNav: { view, setView, sub, setSub }, openCharts: () => { setView('prog'); setSub('food'); setTab('workouts'); scrollTo(0, 0); },
     db, core, reload, people, person, setPersonId, date, setDate, ...derived, prefs, savePrefs,
     otherPeople: people.filter((p) => p.id !== person.id),
     patchCore: (fn) => setCore((c) => { const n = { ...c }; fn(n); return n; }),
@@ -94,7 +97,7 @@ function App() {
     ['recipes', '🍲', 'Recipes'],
     ['foods', '🥫', 'Foods'],
     ['calc', '🧮', 'Calculator'],
-    ['progress', '📈', 'Progress'],
+    ['workouts', '🏋️', 'Workouts'],
   ];
   const signOut = async () => { setSettings(false); await db.signOut(); setCore(null); setSession(db.mode === 'demo' ? await db.session() : null); };
   return html`
@@ -108,7 +111,7 @@ function App() {
       ${db.mode === 'demo' && html`<div class="banner">Demo mode: data is saved on this device only. Follow the setup guide to sync between phones.</div>`}
       ${error && html`<div class="banner">Connection problem: ${error}</div>`}
       ${tab === 'today' && html`<${TodayScreen} ctx=${ctx} />`}
-      ${tab === 'progress' && html`<${ProgressScreen} ctx=${ctx} />`}
+      ${tab === 'workouts' && html`<${WorkoutsScreen} ctx=${ctx} />`}
       ${tab === 'recipes' && html`<${RecipesScreen} ctx=${ctx} />`}
       ${tab === 'foods' && html`<${FoodsScreen} ctx=${ctx} />`}
       ${tab === 'calc' && html`<${CalculatorScreen} ctx=${ctx} />`}

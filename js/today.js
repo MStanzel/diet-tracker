@@ -64,6 +64,7 @@ export function TodayScreen({ ctx }) {
       </div>
     </div>
 
+    <button class="btn ghost small chartlink" onClick=${ctx.openCharts}>📈 Food charts and averages ›</button>
     <div class="card row" style="padding:10px 14px" onClick=${() => setWeighing(true)}>
       <span style="font-size:22px">⚖️</span>
       <div class="grow">

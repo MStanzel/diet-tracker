@@ -33,5 +33,8 @@ Open the link in **Chrome**, sign in, then tap **⋮ → Add to Home screen → 
 - `index.html`, `css/app.css`: page and styles
 - `js/today.js`: Today screen · `js/add.js`: adding food · `js/library.js`: foods and recipes
 - `js/progress.js`: charts · `js/more.js`: goals, notes, export · `js/scan.js`: barcode and label photo
+- `js/workouts.js`: Workouts tab · `js/player.js`: doing a workout · `js/routines.js`: workout builder · `js/exercises.js`: exercise library and demos
+- `js/timer.js`: timers · `js/wkprogress.js`: workout and body charts · `js/wkdata.js`: workout data and math
+- `data/exercises.json`, `img/ex`: exercise library and photos from free-exercise-db (public domain), plus our own guides and Pilates moves
 - `js/calc.js`: goal formula (Mifflin-St Jeor) and totals · `js/db.js`: database
 - `vendor/vendor.js`: bundled libraries (Preact, Supabase). No build step needed.

@@ -4,7 +4,7 @@ import { todayISO, addDays, fmtDate, fmtNum, r1, movingAvg, weightOn, calorieGoa
 
 const RANGES = [['14', '2 weeks'], ['30', 'Month'], ['90', '3 months'], ['365', 'Year'], ['all', 'All']];
 
-export function ProgressScreen({ ctx }) {
+export function FoodProgress({ ctx }) {
   const { db, person, people, core } = ctx;
   const [totals, setTotals] = useState(null);
   const [range, setRange] = useState(ctx.prefs.range || '30');
@@ -75,7 +75,7 @@ function WeekCard({ p, val, weights, today }) {
   </div>`;
 }
 
-function LineChart({ dates, lines, connect = false, height = 190 }) {
+export function LineChart({ dates, lines, connect = false, height = 190 }) {
   const W = 340, H = height, L = 38, R = 8, T = 8, B = 22;
   const all = lines.flatMap((l) => l.values).filter((v) => v != null);
   if (!all.length) return html`<p class="empty">No data in this range yet.</p>`;
